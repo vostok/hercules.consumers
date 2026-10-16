@@ -1,0 +1,1 @@
+Vostok.Hercules.Consumers.StreamBinaryEventsWriter.Put<T>(T arg, System.Action<T, Vostok.Hercules.Client.Abstractions.Events.IHerculesEventBuilder> buildEvent) -> void

@@ -67,6 +67,26 @@ namespace Vostok.Hercules.Consumers
             buildEvent(eventBuilder);
         }
 
+        public void Put<T>(T arg, Action<T, IHerculesEventBuilder> buildEvent)
+        {
+            if (writer == null || writer.RemainingCapacity < settings.MaximumEventSize || DateTime.UtcNow - writer.WritingStarted > settings.WriterMaxTtl)
+            {
+                if (writer != null)
+                {
+                    var fullWriter = writer;
+                    Task.Run(() => FlushWriter(fullWriter));
+                }
+
+                writer = ObtainEmptyWriter();
+            }
+
+            writer.StartEvent();
+
+            using var eventBuilder = new BinaryEventBuilder(writer, () => PreciseDateTime.UtcNow, Constants.EventProtocolVersion);
+
+            buildEvent(arg, eventBuilder);
+        }
+
         // note (kungurtsev, 15.08.2022): do not call concurrently with Put
         public async Task FlushAsync()
         {
