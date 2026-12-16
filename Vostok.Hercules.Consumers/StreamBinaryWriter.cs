@@ -6,7 +6,6 @@ using Vostok.Clusterclient.Core.Model;
 using Vostok.Commons.Collections;
 using Vostok.Commons.Helpers.Disposable;
 using Vostok.Commons.Helpers.Extensions;
-using Vostok.Hercules.Client.Abstractions.Results;
 using Vostok.Hercules.Client.Internal;
 using Vostok.Hercules.Consumers.Helpers;
 using Vostok.Logging.Abstractions;
@@ -58,48 +57,51 @@ namespace Vostok.Hercules.Consumers
                 traceBuilder.SetOperationDetails(eventsCount);
                 traceBuilder.SetStream(streamName);
 
-                InsertEventsResult result;
-                do
-                {
-                    result = await client.SendAsync(
-                            streamName,
-                            settings.ApiKeyProvider(),
-                            new ValueDisposable<Content>(new Content(bytes), new EmptyDisposable()),
-                            settings.EventsWriteTimeout,
-                            CancellationToken.None)
-                        .ConfigureAwait(false);
-
-                    if (result.IsSuccessful)
-                        break;
-
-                    log.Warn(
-                        "Failed to write events to Hercules stream '{StreamName}'. " +
-                        "Status: {Status}. Error: '{Error}'.",
-                        streamName,
-                        result.Status,
-                        result.ErrorDetails);
-
-                    if (!IsHerculesStatusRetryable(result))
-                        break;
-
-                    await DelayOnError().ConfigureAwait(false);
-                } while (!result.IsSuccessful);
+                var writeResult = await TryWriteWithRetries(streamName, bytes);
+                if (writeResult.ResultClass is not StreamBinaryWriteResultClass.Ok)
+                    log.Error($"Failed to write events to Hercules: {writeResult}");
 
                 LogProgress(streamName, eventsCount);
             }
+        }
 
-            return;
+        public async Task<StreamBinaryWriteResult> TryWriteOnceAsync(string streamName, ArraySegment<byte> bytes)
+        {
+            if (bytes.Count == 0)
+                return StreamBinaryWriteResult.EmptyRequest;
 
-            static bool IsHerculesStatusRetryable(InsertEventsResult result) =>
-                result.Status is not
-                    (HerculesStatus.IncorrectRequest or
-                    HerculesStatus.RequestTooLarge or
-                    HerculesStatus.Unauthorized or
-                    HerculesStatus.InsufficientPermissions or
-                    HerculesStatus.StreamAlreadyExists or
-                    HerculesStatus.TimelineAlreadyExists or
-                    HerculesStatus.StreamNotFound or
-                    HerculesStatus.TimelineNotFound);
+            var result = await client.SendAsync(
+                    streamName,
+                    settings.ApiKeyProvider(),
+                    new ValueDisposable<Content>(new Content(bytes), new EmptyDisposable()),
+                    settings.EventsWriteTimeout,
+                    CancellationToken.None
+                )
+                .ConfigureAwait(false);
+
+            if (!result.IsSuccessful)
+                log.Warn(
+                    "Failed to write events to Hercules stream '{StreamName}'. " +
+                    "Status: {Status}. Error: '{Error}'.",
+                    streamName,
+                    result.Status,
+                    result.ErrorDetails
+                );
+
+            return StreamBinaryWriteResult.FromHerculesResult(result);
+        }
+
+        private async Task<StreamBinaryWriteResult> TryWriteWithRetries(string streamName, ArraySegment<byte> bytes)
+        {
+            var writeResult = await TryWriteOnceAsync(streamName, bytes).ConfigureAwait(false);
+
+            while (writeResult.ResultClass is StreamBinaryWriteResultClass.RetryableError)
+            {
+                await DelayOnError().ConfigureAwait(false);
+                writeResult = await TryWriteOnceAsync(streamName, bytes).ConfigureAwait(false);
+            }
+
+            return writeResult;
         }
 
         private void LogProgress(string streamName, int eventsCount)

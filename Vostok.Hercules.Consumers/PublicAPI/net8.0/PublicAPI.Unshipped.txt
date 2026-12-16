@@ -1,0 +1,16 @@
+override Vostok.Hercules.Consumers.StreamBinaryWriteResult.ToString() -> string
+readonly Vostok.Hercules.Consumers.StreamBinaryWriteResult.ErrorDetails -> string
+readonly Vostok.Hercules.Consumers.StreamBinaryWriteResult.HerculesStatus -> Vostok.Hercules.Client.Abstractions.Results.HerculesStatus
+readonly Vostok.Hercules.Consumers.StreamBinaryWriteResult.ResultClass -> Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
+static Vostok.Hercules.Consumers.StreamBinaryWriteResult.EmptyRequest.get -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
+static Vostok.Hercules.Consumers.StreamBinaryWriteResult.FromHerculesResult(Vostok.Hercules.Client.Abstractions.Results.HerculesResult herculesResult) -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
+static Vostok.Hercules.Consumers.StreamBinaryWriteResult.Successful.get -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
+Vostok.Hercules.Consumers.StreamBinaryWriter.TryWriteOnceAsync(string streamName, System.ArraySegment<byte> bytes) -> System.Threading.Tasks.Task<Vostok.Hercules.Consumers.StreamBinaryWriteResult>
+Vostok.Hercules.Consumers.StreamBinaryWriteResult
+Vostok.Hercules.Consumers.StreamBinaryWriteResult.StreamBinaryWriteResult() -> void
+Vostok.Hercules.Consumers.StreamBinaryWriteResult.StreamBinaryWriteResult(Vostok.Hercules.Consumers.StreamBinaryWriteResultClass resultClass, Vostok.Hercules.Client.Abstractions.Results.HerculesStatus herculesStatus, string errorDetails) -> void
+Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
+Vostok.Hercules.Consumers.StreamBinaryWriteResultClass.EmptyRequest = 0 -> Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
+Vostok.Hercules.Consumers.StreamBinaryWriteResultClass.NonRetryableError = 3 -> Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
+Vostok.Hercules.Consumers.StreamBinaryWriteResultClass.Ok = 1 -> Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
+Vostok.Hercules.Consumers.StreamBinaryWriteResultClass.RetryableError = 2 -> Vostok.Hercules.Consumers.StreamBinaryWriteResultClass
