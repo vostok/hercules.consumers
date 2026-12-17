@@ -22,7 +22,7 @@ public readonly struct StreamBinaryWriteResult
     }
 
     public override string ToString() =>
-        $"{{ ResultClas = {ResultClass}, HerculesStatus = {HerculesStatus}, ErrorDetails = {ErrorDetails} }}";
+        $"{{ ResultClass = {ResultClass}, HerculesStatus = {HerculesStatus}, ErrorDetails = {ErrorDetails} }}";
 
     public static StreamBinaryWriteResult FromHerculesResult(HerculesResult herculesResult) =>
         new(herculesResult.Status switch
