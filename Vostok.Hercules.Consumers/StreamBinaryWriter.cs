@@ -57,7 +57,7 @@ namespace Vostok.Hercules.Consumers
                 traceBuilder.SetOperationDetails(eventsCount);
                 traceBuilder.SetStream(streamName);
 
-                var writeResult = await TryWriteWithRetries(streamName, bytes);
+                var writeResult = await TryWriteWithRetries(streamName, bytes).ConfigureAwait(false);
                 if (writeResult.ResultClass is not StreamBinaryWriteResultClass.Ok)
                     log.Error($"Failed to write events to Hercules: {writeResult}");
 
