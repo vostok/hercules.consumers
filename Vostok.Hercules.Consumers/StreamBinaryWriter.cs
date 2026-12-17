@@ -65,7 +65,11 @@ namespace Vostok.Hercules.Consumers
             }
         }
 
-        public async Task<StreamBinaryWriteResult> TryWriteOnceAsync(string streamName, ArraySegment<byte> bytes)
+        public async Task<StreamBinaryWriteResult> TryWriteOnceAsync(
+            string streamName,
+            ArraySegment<byte> bytes,
+            CancellationToken cancellationToken = default
+        )
         {
             if (bytes.Count == 0)
                 return StreamBinaryWriteResult.EmptyRequest;
@@ -75,7 +79,7 @@ namespace Vostok.Hercules.Consumers
                     settings.ApiKeyProvider(),
                     new ValueDisposable<Content>(new Content(bytes), new EmptyDisposable()),
                     settings.EventsWriteTimeout,
-                    CancellationToken.None
+                    cancellationToken
                 )
                 .ConfigureAwait(false);
 

@@ -5,7 +5,7 @@ readonly Vostok.Hercules.Consumers.StreamBinaryWriteResult.ResultClass -> Vostok
 static Vostok.Hercules.Consumers.StreamBinaryWriteResult.EmptyRequest.get -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
 static Vostok.Hercules.Consumers.StreamBinaryWriteResult.FromHerculesResult(Vostok.Hercules.Client.Abstractions.Results.HerculesResult herculesResult) -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
 static Vostok.Hercules.Consumers.StreamBinaryWriteResult.Successful.get -> Vostok.Hercules.Consumers.StreamBinaryWriteResult
-Vostok.Hercules.Consumers.StreamBinaryWriter.TryWriteOnceAsync(string streamName, System.ArraySegment<byte> bytes) -> System.Threading.Tasks.Task<Vostok.Hercules.Consumers.StreamBinaryWriteResult>
+Vostok.Hercules.Consumers.StreamBinaryWriter.TryWriteOnceAsync(string streamName, System.ArraySegment<byte> bytes, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Vostok.Hercules.Consumers.StreamBinaryWriteResult>
 Vostok.Hercules.Consumers.StreamBinaryWriteResult
 Vostok.Hercules.Consumers.StreamBinaryWriteResult.StreamBinaryWriteResult() -> void
 Vostok.Hercules.Consumers.StreamBinaryWriteResult.StreamBinaryWriteResult(Vostok.Hercules.Consumers.StreamBinaryWriteResultClass resultClass, Vostok.Hercules.Client.Abstractions.Results.HerculesStatus herculesStatus, string errorDetails) -> void
